@@ -1,0 +1,14 @@
+{
+  "name": "understudy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node dev.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "svelte": "^5.56.8"
+  }
+}
