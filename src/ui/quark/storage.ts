@@ -2,6 +2,8 @@
 // global flat list) - matches the "iterate on one endpoint, then move on"
 // workflow, and keeps individual writes small.
 
+import { prefersColorScheme } from "./prefer";
+
 const HISTORY_PREFIX = 'apistudio:history:';
 const MAX_ENTRIES_PER_ENDPOINT = 20;
 const SPEC_KEY = 'apistudio:spec';
@@ -76,11 +78,14 @@ export function clearStoredSpec(): void {
   localStorage.removeItem(SPEC_KEY);
 }
 
-export type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'dark' | 'system';
 
 export function getStoredTheme(): Theme | null {
   const raw = localStorage.getItem(THEME_KEY);
-  return raw === 'light' || raw === 'dark' ? raw : null;
+
+  if (raw === null || raw === 'system') return prefersColorScheme('dark') ? 'dark' : 'light';
+
+  return raw as Theme;
 }
 
 export function setStoredTheme(theme: Theme): void {

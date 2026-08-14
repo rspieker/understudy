@@ -12,36 +12,26 @@
   }
 </script>
 
-<nav>
   {#each appState.groups as group (group.tag)}
-    <div class="group-label">{group.tag}</div>
-    {#each group.endpoints as ep (ep.key)}
-      <button
-        class="navitem"
-        class:active={appState.activeKey === ep.key}
-        onclick={() => jumpTo(ep.key)}
-        title="{ep.method.toUpperCase()} {ep.path}"
-      >
-        <MethodBadge method={ep.method} />
-        <span class="label">{ep.summary}</span>
-      </button>
-    {/each}
+    <details>
+      <summary>
+        <span class="group-label">{group.tag}</span>
+      </summary>
+      {#each group.endpoints as ep (ep.key)}
+        <button
+          class="navitem"
+          class:active={appState.activeKey === ep.key}
+          onclick={() => jumpTo(ep.key)}
+          title="{ep.method.toUpperCase()} {ep.path}"
+        >
+          <MethodBadge method={ep.method} />
+          <span class="label">{ep.summary}</span>
+        </button>
+      {/each}
+    </details>
   {/each}
-</nav>
 
 <style>
-  nav {
-    position: sticky;
-    top: 0;
-    align-self: flex-start;
-    width: 180px;
-    flex-shrink: 0;
-    max-height: 100vh;
-    overflow-y: auto;
-    padding: 1rem 0.5rem;
-    border-right: 0.5px solid var(--border);
-  }
-
   .group-label {
     color: var(--text-muted);
     font-size: 10px;

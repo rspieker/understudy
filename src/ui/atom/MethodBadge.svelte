@@ -4,36 +4,47 @@
   let { method }: { method: HttpMethod } = $props();
 </script>
 
-<span class="badge m-{method}">{method.toUpperCase()}</span>
+<span data-method={method}>{method.toUpperCase()}</span>
 
 <style>
-  .badge {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    padding: 2px 6px;
-    border-radius: 4px;
-    letter-spacing: 0.02em;
+  :root {
+    --method-badge-text: var(--color-text);
+    --method-badge-color: var(--color-bg);
   }
 
-  .m-get {
-    color: var(--method-get);
-    background: var(--method-get-bg);
+  [data-method=get] {
+    --method-badge-text: var(--method-get);
+    --method-badge-color: var(--method-get-bg);
   }
-  .m-post {
-    color: var(--method-post);
-    background: var(--method-post-bg);
+  [data-method=post] {
+    --method-badge-text: var(--method-post);
+    --method-badge-color: var(--method-post-bg);
   }
-  .m-put {
-    color: var(--method-put);
-    background: var(--method-put-bg);
+  [data-method=put] {
+    --method-badge-text: var(--method-put);
+    --method-badge-color: var(--method-put-bg);
   }
-  .m-patch {
-    color: var(--method-patch);
-    background: var(--method-patch-bg);
+  [data-method=patch] {
+    --method-badge-text: var(--method-patch);
+    --method-badge-color: var(--method-patch-bg);
   }
-  .m-delete {
-    color: var(--method-delete);
-    background: var(--method-delete-bg);
+  [data-method=delete] {
+    --method-badge-text: var(--method-delete);
+    --method-badge-color: var(--method-delete-bg);
   }
+
+  [data-method] {
+    display: inline-block;
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    font-weight: 500;
+    text-transform: uppercase;
+    
+    color: var(--method-badge-text);
+    background: var(--method-badge-color);
+    border: 1px solid var(--method-badge-text);
+  }
+
 </style>

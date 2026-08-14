@@ -48,17 +48,10 @@ class SettingsState {
     }
   }
 
-  // Registers the worker and, if this is the first time it's become
-  // active for this page (no prior controller at all), reloads once
-  // unconditionally rather than trusting navigator.serviceWorker.controller
-  // as proof that interception is actually wired up. Observed behavior:
-  // it's possible for `controller` to report a real ServiceWorker object
-  // while the browser still hasn't actually routed this page's fetches
-  // through it - the property isn't reliable proof on its own. A fresh
-  // navigation after the worker is already active is the only thing
-  // that's unconditionally guaranteed, in any engine, because
-  // interception has to be resolved before that navigation can even
-  // begin.
+  // reload the page if we weren't already controlled by a service worker, 
+  // so that the new worker can take control and be used immediately. If we 
+  // were already controlled, the new worker will take over on its own 
+  // without needing a reload.
   private async ensureControlledOrReload() {
     const hadControllerBefore = !!navigator.serviceWorker.controller;
     await registerEchoWorker();
