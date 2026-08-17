@@ -86,7 +86,7 @@ const sveltePlugin = {
       }
 
       let contents = js.code;
-      if (css.code) {
+      if (css?.code) {
         contents = `import ${JSON.stringify(`${args.path}.css`)};\n${contents}`;
       }
 
@@ -136,5 +136,6 @@ await esbuild.build({
 });
 
 fs.copyFileSync('public/index.html', path.join(OUT_DIR, 'index.html'));
+fs.copyFileSync('public/sample.html', path.join(OUT_DIR, 'sample.html'));
 
 console.log(`\nBuild complete -> ${OUT_DIR}/`);

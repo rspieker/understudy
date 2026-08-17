@@ -4,7 +4,7 @@
   import type { WorkerMode } from '../quark/storage';
   import SpecLoader from './SpecLoader.svelte';
 
-  let { onClose }: { onClose: () => void } = $props();
+  let { onClose, inline = false }: { onClose: () => void; inline?: boolean } = $props();
 
   let refreshing = $state(false);
   let showSpecPicker = $state(false);
@@ -29,8 +29,10 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<button class="backdrop" onclick={onClose} aria-label="Close settings"></button>
-<div class="panel" role="dialog" aria-label="Settings">
+{#if !inline}
+  <button class="backdrop" onclick={onClose} aria-label="Close settings"></button>
+{/if}
+<div class="panel" class:inline role={inline ? undefined : 'dialog'} aria-label="Settings">
   <div class="header">
     <span>Settings</span>
     <button class="close" onclick={onClose} aria-label="Close">×</button>
@@ -118,6 +120,23 @@
     border-radius: 12px;
     padding: 16px;
     z-index: 11;
+  }
+
+  .panel.inline {
+    grid-area: settings;
+    position: static;
+    top: auto;
+    right: auto;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border-left: 0.5px solid var(--border);
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    box-sizing: border-box;
+    overflow-y: auto;
+    z-index: auto;
   }
 
   .header {

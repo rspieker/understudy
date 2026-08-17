@@ -3,7 +3,7 @@
   import { appState } from '../quark/state.svelte';
   import StatusBadge from '../atom/StatusBadge.svelte';
 
-  let { endpoint }: { endpoint: Endpoint } = $props();
+  let { endpoint, variant = 'docked' }: { endpoint: Endpoint; variant?: 'docked' | 'panel' } = $props();
 
   let pathParams = $state<Record<string, string>>({});
   let queryParams = $state<Record<string, string>>({});
@@ -49,15 +49,17 @@
   }
 </script>
 
-<aside>
-  <div class="head">
-    <span class="pin" aria-hidden="true">
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 2l2 6 6 2-6 6-2 6-2-6-6-2 6-6z" />
-      </svg>
-    </span>
-    Try it
-  </div>
+<aside class:panel={variant === 'panel'}>
+  {#if variant !== 'panel'}
+    <div class="head">
+      <span class="pin" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l2 6 6 2-6 6-2 6-2-6-6-2 6-6z" />
+        </svg>
+      </span>
+      Try it
+    </div>
+  {/if}
 
   {#each pathParamDefs as p (p.name)}
     <div class="field">
@@ -114,7 +116,7 @@
     </div>
   {/if}
 
-  {#if history.length > 1}
+  {#if variant !== 'panel' && history.length > 1}
     <div class="log">
       {#each history.slice(1, 6) as h (h.id)}
         <div class="log-row">
@@ -138,6 +140,19 @@
     border-left: 0.5px solid var(--border);
     border-radius: 0 0 0 var(--radius);
     font-size: 12px;
+  }
+
+  aside.panel {
+    position: static;
+    top: auto;
+    align-self: auto;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    border-left: none;
+    border-radius: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
   }
 
   .head {

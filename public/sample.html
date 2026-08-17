@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <meta charset=utf8>
+        <title>Understudy</title>
+        <style>
+            html,body {
+                padding: 0;
+                margin: 0;
+                width: 100%;
+                height: 100%;
+            }
+
+            body {
+                /*height: auto;
+                min-height: 100%;*/
+
+                display: grid;
+                grid-template-columns: auto 0px;
+                grid-template-rows: 40px auto 30px;
+                grid-template-areas: 'head head'
+                                     'work info'
+                                     'status status';
+                transition: grid-template-columns 0.2s ease-in-out;
+
+                &:has(input[name=settings]:checked) {
+                    grid-template-columns: auto 300px;
+                }
+
+                header {
+                    grid-area: head;
+                    background-color: hsl(60, 100%, 50%, 0.3);
+
+                    &>* {
+                        display: inline-block;
+                        margin-top: 0;
+                    }
+                }
+                main {
+                    grid-area: work;
+                    background-color: hsl(120, 100%, 50%, 0.3);
+
+                    overflow: auto;
+                }
+                aside {
+                    grid-area: info;
+                    background-color: hsl(180, 100%, 50%, 0.3);
+                }
+                footer {
+                    grid-area: status;
+                    background-color: hsl(300, 100%, 50%, 0.3);
+                }
+            }
+
+            menu {
+                list-style-type: none;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Understudy</h1>
+            <menu>
+                <li><label><input type=checkbox name=settings> settings</label></li>
+            </menu>
+        </header>
+        <main>
+            <label><input type=search> <input type=button value=search></label>
+
+            <section>
+                <h3>Petstore API</h3>
+                <menu>
+                    <li><button type=button>reload</button></li>
+                    <li><button type=button>remove</button></li>
+                </menu>
+
+                <article>
+                    <h4>Users</h4>
+                    <dl>
+                        <dt><i data-method=GET>GET</i> /api/users</dt>
+                        <dd data-type=description>Description</dd>
+                        <dd data-type=request>Request</dd>
+                        <dd data-type=response>Response</dd>
+
+                        <dt><i data-method=GET>GET</i> /api/users/{id}</dt>
+                        <dd data-type=description>Description</dd>
+                        <dd data-type=request>Request</dd>
+                        <dd data-type=response>Response</dd>
+
+                        <dt><i data-method=POST>POST</i> /api/users</dt>
+                        <dd data-type=description>Description</dd>
+                        <dd data-type=request>Request</dd>
+                        <dd data-type=response>Response</dd>
+
+                        <dt><i data-method=PATCH>PATCH</i> /api/users/{id}</dt>
+                        <dd data-type=description>Description</dd>
+                        <dd data-type=request>Request</dd>
+                        <dd data-type=response>Response</dd>
+
+                        <dt><i data-method=PUT>PUT</i> /api/users/{id}</dt>
+                        <dd data-type=description>Description</dd>
+                        <dd data-type=request>Request</dd>
+                        <dd data-type=response>Response</dd>
+
+                        <dt><i data-method=DELETE>DELETE</i> /api/users/{id}</dt>
+                        <dd data-type=description>Description</dd>
+                        <dd data-type=request>Request</dd>
+                        <dd data-type=response>Response</dd>
+                    </dl>
+                </article>
+            </section>
+        </main>
+        <aside></aside>
+        <footer></footer>
+
+        <script>
+          window.addEventListener('load', () => {
+            Array.from(document.querySelectorAll('article')).forEach((article) => {
+              const cloned = article.cloneNode(true);
+
+              article.parentNode.insertBefore(cloned, article);
+            });
+          });
+        </script>
+    </body>
+</html>

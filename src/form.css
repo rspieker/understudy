@@ -1,0 +1,28 @@
+/* form.css
+ *
+ * Semantic tokens for form-control-like components (toggle, checkbox,
+ * button, input, ...), layered on top of the --sys-* system colors from
+ * theme.css. Browser-specific overrides belong here, once, instead of
+ * being duplicated in every component that touches a --sys-* color.
+ */
+
+:root {
+  --form-border: var(--sys-button-border);
+  --form-bg: var(--sys-field);
+  --form-control-bg: var(--sys-canvas);
+  --form-accent: var(--sys-accent-color);
+  --form-accent-text: var(--sys-accent-color-text);
+  --form-focus-ring: var(--sys-highlight);
+}
+
+/* Safari resolves several system colors (Field, ButtonBorder, Canvas, ...)
+ * to near-identical whites outside of forced-colors mode, leaving borders
+ * invisible against their own background. Darken the border a touch to
+ * compensate - but only outside forced-colors mode, where the OS is
+ * guaranteed to hand back real, distinct, contrast-checked colors that
+ * shouldn't be second-guessed. */
+@media not (forced-colors: active) {
+  :root {
+    --form-border: color-mix(in srgb, var(--sys-button-border) 90%, #000);
+  }
+}

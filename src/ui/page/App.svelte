@@ -7,7 +7,7 @@
   import SettingsPanel from '../organism/SettingsPanel.svelte';
 
   let settingsOpen = $state(false);
-  let gridView = $state(false);
+  let gridView = $state(true);
 
   $effect(() => {
     document.documentElement.setAttribute('data-theme', appState.theme);
@@ -18,11 +18,26 @@
 
 </div>
 {#if gridView}
-<header class=grid-view></header>
+<header class=grid-view>
+    <span>Understudy</span>
+    {#if appState.specDoc}
+        <h6>{appState.specLabel}</h6>
+    {/if}
+    <div class="spacer"></div>
+    <button class="settings-btn" onclick={()=> (settingsOpen = true)} aria-label="Settings">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3" />
+        <path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </svg>
+    </button>
+    <ThemeToggle />
+</header>
 <nav aria-label="Primary"></nav>
 <main id="main-content"></main>
 <aside aria-label="Context"></aside>
 <footer></footer>
+<section class=settings></section>
 
 <dialog id="modal-root"></dialog>
 
@@ -78,7 +93,46 @@
 <style>
   :global(body:has(.grid-view)) {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 200px auto 400px 0px;
+    grid-template-rows: 40px auto 30px;
+    grid-template-areas: 'header header header settings'
+                         'navigation main aside settings'
+                         'navigation footer footer settings';
+    width: 100vw;
+    height: 100vh;
+
+    header, nav, main, aside, footer {
+        font-size: 1em;
+    }
+
+    header {
+        background: hsl(60, 100%, 50%, 0.5);
+        grid-area: header;
+
+        > * {
+            display: inline-block;
+        }
+    }
+    nav {
+        background: hsl(120, 100%, 50%, 0.5);
+        grid-area: navigation;
+    }
+    main {
+        background: hsl(180, 100%, 50%, 0.5);
+        grid-area: main;
+    }
+    aside {
+        background: hsl(240, 100%, 50%, 0.5);
+        grid-area: aside;
+    }
+    footer {
+        background: hsl(300, 100%, 50%, 0.5);
+        grid-area: footer;
+    }
+
+    dialog, section, progress {
+        display: none;
+    }
   }
 
   .app {

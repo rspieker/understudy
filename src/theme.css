@@ -16,7 +16,7 @@
   --method-put: #a3670a;
   --method-delete: #c23b3b;
   --method-patch: #8a3d99;
-  
+
   --status-success: #1f8a4c;
   --status-error: #c23b3b;
 }
@@ -48,6 +48,27 @@
   --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
   --radius: 8px;
+
+    /* system colors as variables, allowing to have defaults and change them uniformly */
+    --sys-accent-color: AccentColor;
+    --sys-accent-color-text: AccentColorText;
+    --sys-active-text: ActiveText;
+    --sys-link-text: LinkText;
+    --sys-visited-text: VisitedText;
+    --sys-button-border: ButtonBorder;
+    --sys-button-face: ButtonFace;
+    --sys-button-text: ButtonText;
+    --sys-canvas: Canvas;
+    --sys-canvas-text: CanvasText;
+    --sys-field: Field;
+    --sys-field-text: FieldText;
+    --sys-gray-text: GrayText;
+    --sys-highlight: Highlight;
+    --sys-highlight-text: HighlightText;
+    --sys-mark: Mark;
+    --sys-mark-text: MarkText;
+    --sys-selected-item: SelectedItem;
+    --sys-selected-item-text: SelectedItemText;
 
   --method-get-bg: color-mix(in srgb, var(--method-get) 12%, transparent);
   --method-post-bg: color-mix(in srgb, var(--method-post) 12%, transparent);
