@@ -6,6 +6,7 @@
   import EndpointDetail from '../organism/EndpointDetail.svelte';
   import SettingsPanel from '../organism/SettingsPanel.svelte';
   import ThemeToggle from '../atom/ThemeToggle.svelte';
+  import SettingsIcon from '../atom/icons/SettingsIcon.svelte';
 
   let settingsOpen = $state(false);
 
@@ -33,16 +34,12 @@
   <div class="spacer"></div>
   <button
     class="settings-btn"
-    class:on={settingsOpen}
+    class:active={settingsOpen}
     onclick={() => (settingsOpen = !settingsOpen)}
     aria-label="Settings"
     aria-expanded={settingsOpen}
   >
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="12" cy="12" r="3" />
-      <path
-        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-    </svg>
+    <SettingsIcon size={15} decorative />
   </button>
   <ThemeToggle />
 </header>
@@ -57,9 +54,23 @@
   {#if !appState.specDoc}
     <SpecLoader />
   {:else}
-    {#each appState.endpoints as ep (ep.key)}
-      <EndpointRow endpoint={ep} />
-    {/each}
+    <div class="group-stack">
+      {#each appState.groups as group (group.id)}
+        {@const matchCount = appState.getGroupMatchCount(group.tag)}
+        <section class="group" class:dimmed={appState.hasActiveFilters && matchCount === 0} id={'group-' + group.id}>
+          <header class="group-head">
+            <h2>{group.tag}</h2>
+            <span>{appState.hasActiveFilters ? `${matchCount}/${group.endpoints.length}` : group.endpoints.length}</span>
+          </header>
+
+          <div class="endpoint-grid">
+            {#each group.endpoints as ep (ep.key)}
+              <EndpointRow endpoint={ep} dimmed={appState.hasActiveFilters && !appState.endpointMatchesFilters(ep)} />
+            {/each}
+          </div>
+        </section>
+      {/each}
+    </div>
   {/if}
 </main>
 
@@ -131,7 +142,7 @@
     border-color: var(--border-strong);
   }
 
-  .settings-btn.on {
+  .settings-btn.active {
     color: var(--accent);
     border-color: var(--accent-border);
     background: var(--accent-bg);
@@ -148,6 +159,58 @@
     grid-area: main;
     overflow-y: auto;
     min-width: 0;
+    padding: 16px;
+  }
+
+  .group-stack {
+    display: grid;
+    gap: 16px;
+  }
+
+  .group {
+  }
+
+  .group.dimmed {
+    opacity: 0.6;
+  }
+
+  .group-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    margin: 0;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--bg-page) 90%, transparent);
+    backdrop-filter: blur(5px);
+  }
+
+  .group-head h2 {
+    margin: 0;
+    font-size: 1.2em;
+    font-family: var(--font-ui);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+
+  .group-head span {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-family: var(--font-mono);
+  }
+
+  .endpoint-grid {
+    margin: 0 0 0.6em;
+    /* display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; */
+  }
+
+  @media (max-width: 1100px) {
+    .endpoint-grid {
+      /* grid-template-columns: 1fr; */
+    }
   }
 
   footer {

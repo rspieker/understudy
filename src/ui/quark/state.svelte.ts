@@ -1,8 +1,10 @@
 import {
   parseSpec,
   groupByTag,
+  HTTP_METHODS,
   type Endpoint,
   type EndpointGroup,
+  type HttpMethod,
   type OpenApiDocument,
 } from './openapi';
 import {
@@ -25,6 +27,50 @@ function systemPrefersDark(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
 }
 
+function stringifyUnknown(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return '';
+  }
+}
+
+function endpointSearchRank(endpoint: Endpoint, query: string): number | null {
+  if (!query) return 0;
+  const q = query.toLowerCase();
+
+  const endpointText = `${endpoint.method} ${endpoint.path} ${endpoint.summary} ${endpoint.tag}`.toLowerCase();
+  const endpointMatch = endpointText.indexOf(q);
+  if (endpointMatch >= 0) return endpointMatch;
+
+  const documentationText = (endpoint.description ?? '').toLowerCase();
+  const documentationMatch = documentationText.indexOf(q);
+  if (documentationMatch >= 0) return 10_000 + documentationMatch;
+
+  const requestText = [
+    endpoint.parameters
+      .map((parameter) => `${parameter.name} ${parameter.description ?? ''} ${parameter.schema?.type ?? ''}`)
+      .join(' '),
+    endpoint.requestContent
+      .map((content) => `${content.mediaType} ${stringifyUnknown(content.example)} ${stringifyUnknown(content.schema)}`)
+      .join(' '),
+  ].join(' ').toLowerCase();
+  const requestMatch = requestText.indexOf(q);
+  if (requestMatch >= 0) return 20_000 + requestMatch;
+
+  const responseText = endpoint.responseList
+    .map((response) => `${response.status} ${response.description} ${response.content.map((content) => `${content.mediaType} ${stringifyUnknown(content.example)} ${stringifyUnknown(content.schema)}`).join(' ')}`)
+    .join(' ')
+    .toLowerCase();
+  const responseMatch = responseText.indexOf(q);
+  if (responseMatch >= 0) return 30_000 + responseMatch;
+
+  return null;
+}
+
 class AppState {
   theme = $state<Theme>(getStoredTheme() ?? (systemPrefersDark() ? 'dark' : 'light'));
 
@@ -34,20 +80,17 @@ class AppState {
   specError = $state<string | null>(null);
 
   activeKey = $state<string | null>(null);
+  activeGroupTag = $state<string | null>(null);
+  filterPanelOpen = $state(false);
+  searchQuery = $state('');
+  selectedMethods = $state<HttpMethod[]>([]);
 
-  // per-endpoint transient run state, keyed by endpoint key
   runState = $state<Record<string, { loading: boolean; entry: HistoryEntry | null }>>({});
-
-  // History is loaded from localStorage into real $state here, rather
-  // than components reading localStorage directly inside a $derived.
-  // localStorage reads are invisible to Svelte's reactivity system - it
-  // has no way to know a raw getItem() call should be re-run when
-  // something else writes to storage, so a $derived wrapping one only
-  // ever reflects whatever it computed at first render.
   historyByKey = $state<Record<string, HistoryEntry[]>>({});
 
   endpoints = $derived<Endpoint[]>(this.specDoc ? parseSpec(this.specDoc) : []);
   groups = $derived<EndpointGroup[]>(groupByTag(this.endpoints));
+  visibleGroups = $derived<EndpointGroup[]>(this.groups);
 
   constructor() {
     const stored = loadStoredSpec();
@@ -69,6 +112,10 @@ class AppState {
       this.specLabel = label;
       this.specSource = source;
       this.specError = null;
+      this.activeKey = null;
+      this.activeGroupTag = null;
+      this.searchQuery = '';
+      this.selectedMethods = [];
       saveSpec({ source, label, text });
       return true;
     } catch (err) {
@@ -102,9 +149,6 @@ class AppState {
     this.applySpecText(JSON.stringify(DEMO_SPEC), 'demo', 'Demo petstore API');
   }
 
-  // Only meaningful for a URL-sourced spec - re-fetches the same URL,
-  // useful while actively iterating on a backend's spec. Paste/file/demo
-  // sources have nothing external to re-fetch.
   async refreshSpec() {
     if (this.specSource === 'url') {
       await this.loadFromUrl(this.specLabel);
@@ -117,17 +161,64 @@ class AppState {
     this.specSource = null;
     this.specError = null;
     this.activeKey = null;
+    this.activeGroupTag = null;
+    this.searchQuery = '';
+    this.selectedMethods = [];
+  }
+
+  setGroupFilter(tag: string | null) {
+    this.activeGroupTag = tag;
+  }
+
+  toggleFilterPanel() {
+    this.filterPanelOpen = !this.filterPanelOpen;
+  }
+
+  setSearchQuery(query: string) {
+    this.searchQuery = query;
+  }
+
+  toggleMethodFilter(method: HttpMethod) {
+    this.selectedMethods = this.selectedMethods.includes(method)
+      ? this.selectedMethods.filter((value) => value !== method)
+      : [...this.selectedMethods, method];
+  }
+
+  clearFilters() {
+    this.searchQuery = '';
+    this.selectedMethods = [];
+  }
+
+  get availableMethods(): HttpMethod[] {
+    return HTTP_METHODS;
+  }
+
+  get hasActiveFilters(): boolean {
+    return this.selectedMethods.length > 0 || this.searchQuery.trim().length > 0;
+  }
+
+  endpointMatchesFilters(endpoint: Endpoint): boolean {
+    if (this.selectedMethods.length > 0 && !this.selectedMethods.includes(endpoint.method)) {
+      return false;
+    }
+
+    return endpointSearchRank(endpoint, this.searchQuery.trim()) !== null;
+  }
+
+  getGroupMatchCount(tag: string): number {
+    const group = this.groups.find((entry) => entry.tag === tag);
+    if (!group) return 0;
+    return group.endpoints.filter((endpoint) => this.endpointMatchesFilters(endpoint)).length;
+  }
+
+  getTotalMatchCount(): number {
+    return this.endpoints.filter((endpoint) => this.endpointMatchesFilters(endpoint)).length;
   }
 
   toggleEndpoint(key: string) {
     this.activeKey = this.activeKey === key ? null : key;
   }
 
-  // Populates historyByKey[key] from localStorage if not already loaded.
-  // Called from an $effect on mount in RunPanel - writing to $state
-  // during a $derived's evaluation is the kind of side effect Svelte 5
-  // warns against, so this is intentionally separate from any derived
-  // read of historyByKey itself.
   ensureHistoryLoaded(key: string) {
     if (!(key in this.historyByKey)) {
       this.historyByKey[key] = getHistory(key);
@@ -157,9 +248,6 @@ class AppState {
     if (opts.body && !headers['Content-Type']) {
       headers['Content-Type'] = 'application/json';
     }
-    // Only tag requests as echo-worker-targeted when echo mode is
-    // actually on - real requests to a real backend must never carry
-    // this, or every "what did I actually send" inspection would be lying.
     if (settingsState.mode === 'echo') {
       headers[ECHO_TAG_HEADER] = '1';
     }
@@ -193,7 +281,7 @@ class AppState {
       entry.error = err instanceof Error ? err.message : 'Request failed';
     }
 
-    this.historyByKey[key] = addHistoryEntry(key, entry); // reactive write - this is what actually fixes the "history doesn't update" bug
+    this.historyByKey[key] = addHistoryEntry(key, entry);
     this.runState[key] = { loading: false, entry };
     return entry;
   }

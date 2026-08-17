@@ -3,12 +3,13 @@
   import { appState } from '../quark/state.svelte';
   import MethodBadge from '../atom/MethodBadge.svelte';
   import EndpointDocs from './EndpointDocs.svelte';
+  import EndpointExamples from './EndpointExamples.svelte';
   import RunPanel from './RunPanel.svelte';
   import EndpointHistory from './EndpointHistory.svelte';
 
   let { endpoint }: { endpoint: Endpoint | null } = $props();
 
-  let activeTab = $state<'docs' | 'interact' | 'history'>('interact');
+  let activeTab = $state<'docs' | 'examples' | 'interact' | 'history'>('examples');
 
   $effect(() => {
     if (endpoint) appState.ensureHistoryLoaded(endpoint.key);
@@ -24,6 +25,7 @@
 
     <div class="tabs">
       <button class:on={activeTab === 'docs'} onclick={() => (activeTab = 'docs')}>Documentation</button>
+      <button class:on={activeTab === 'examples'} onclick={() => (activeTab = 'examples')}>Examples</button>
       <button class:on={activeTab === 'interact'} onclick={() => (activeTab = 'interact')}>Interact</button>
       <button class:on={activeTab === 'history'} onclick={() => (activeTab = 'history')}>History</button>
     </div>
@@ -32,6 +34,8 @@
       <div class="content">
         {#if activeTab === 'docs'}
           <EndpointDocs {endpoint} />
+        {:else if activeTab === 'examples'}
+          <EndpointExamples {endpoint} />
         {:else if activeTab === 'interact'}
           <RunPanel {endpoint} variant="panel" />
         {:else}

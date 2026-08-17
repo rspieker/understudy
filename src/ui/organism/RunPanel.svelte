@@ -11,14 +11,15 @@
   let body = $state('');
   let tab = $state<'preview' | 'raw' | 'spec'>('preview');
 
-  const pathParamDefs = $derived(endpoint.parameters.filter((p) => p.in === 'path'));
-  const queryParamDefs = $derived(endpoint.parameters.filter((p) => p.in === 'query'));
-  const headerParamDefs = $derived(endpoint.parameters.filter((p) => p.in === 'header'));
-  const hasBody = $derived(!!endpoint.requestBody);
+  const pathParamDefs = $derived(endpoint.parametersByLocation.path);
+  const queryParamDefs = $derived(endpoint.parametersByLocation.query);
+  const headerParamDefs = $derived(endpoint.parametersByLocation.header);
+  const primaryRequestBody = $derived(endpoint.requestContent[0] ?? null);
+  const hasBody = $derived(endpoint.requestContent.length > 0);
 
   $effect(() => {
     if (hasBody && !body) {
-      const example = Object.values(endpoint.requestBody?.content ?? {})[0]?.example;
+      const example = primaryRequestBody?.example;
       if (example) body = JSON.stringify(example, null, 2);
     }
   });
@@ -83,6 +84,9 @@
   {/each}
 
   {#if hasBody}
+    {#if primaryRequestBody}
+      <p class="body-meta">{primaryRequestBody.mediaType}</p>
+    {/if}
     <textarea bind:value={body} rows="4" class="body-input"></textarea>
   {/if}
 
@@ -111,7 +115,7 @@
       {:else if tab === 'raw' && lastEntry.response}
         <pre>{lastEntry.response.body}</pre>
       {:else if tab === 'spec'}
-        <pre>{JSON.stringify(endpoint.responses, null, 2)}</pre>
+        <pre>{JSON.stringify(endpoint.responseList, null, 2)}</pre>
       {/if}
     </div>
   {/if}
@@ -206,6 +210,13 @@
     font-size: 11px;
     font-family: var(--font-mono);
     resize: vertical;
+  }
+
+  .body-meta {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-family: var(--font-mono);
   }
 
   .run-btn {

@@ -5,6 +5,32 @@
         <meta charset=utf8>
         <title>Understudy</title>
         <style>
+            :root {
+                --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                --font-mono: ui-monospace, Consolas, monospace;
+
+                --bg-page: #1c1228;
+                --bg-surface: #241933;
+                --bg-surface-raised: #2a1d3d;
+                --border: #34253f;
+                --border-strong: #3a2a4a;
+                --text-primary: #f1e9f7;
+                --text-secondary: #a996b9;
+                --text-muted: #6e5c7d;
+                --accent: #f2a93b;
+                --accent-bg: rgba(242, 169, 59, 0.16);
+                --accent-border: #f2a93b;
+
+                --method-get: #8aa8f0;
+                --method-post: #7cc576;
+                --method-put: #e0a97a;
+                --method-delete: #ef6d6d;
+                --method-patch: #e389c9;
+
+                --status-success: #7cc576;
+                --status-error: #ef6d6d;
+            }
+
             html,body {
                 padding: 0;
                 margin: 0;
@@ -15,6 +41,11 @@
             body {
                 /*height: auto;
                 min-height: 100%;*/
+                background-color: var(--bg-page);
+                color: var(--text-primary);
+                font-family: var(--font-ui);
+                font-size: 1em;
+                line-height: 1.5;
 
                 display: grid;
                 grid-template-columns: auto 0px;
@@ -30,7 +61,7 @@
 
                 header {
                     grid-area: head;
-                    background-color: hsl(60, 100%, 50%, 0.3);
+                    box-shadow: 0 0 2px 2px hsl(60, 100%, 50%, 0.3);
 
                     &>* {
                         display: inline-block;
@@ -39,23 +70,57 @@
                 }
                 main {
                     grid-area: work;
-                    background-color: hsl(120, 100%, 50%, 0.3);
+                    box-shadow: 0 0 2px 2px hsl(120, 100%, 50%, 0.3);
 
                     overflow: auto;
                 }
                 aside {
                     grid-area: info;
-                    background-color: hsl(180, 100%, 50%, 0.3);
+                    box-shadow: 0 0 2px 2px hsl(180, 100%, 50%, 0.3);
                 }
                 footer {
                     grid-area: status;
-                    background-color: hsl(300, 100%, 50%, 0.3);
+                    box-shadow: 0 0 2px 2px hsl(300, 100%, 50%, 0.3);
                 }
             }
 
             menu {
                 list-style-type: none;
             }
+
+            [data-method=GET] {
+                --method-color: var(--method-get);
+            }
+            [data-method=POST] {
+                --method-color: var(--method-post);
+            }
+            [data-method=PUT] {
+                --method-color: var(--method-put);
+            }
+            [data-method=PATCH] {
+                --method-color: var(--method-patch);
+            }
+            [data-method=DELETE] {
+                --method-color: var(--method-delete);
+            }
+
+            dt:has([data-method]) {
+                font-family: var(--font-mono);
+            }
+
+            [data-method] {
+                display: inline-block;
+                padding: 0.2em 0.5em;
+                border: 1px solid var(--method-color);
+                border-radius: 3px;
+                background-color: color-mix(in srgb, var(--method-color) 20%, transparent);
+                color: var(--method-color);
+                font-family: var(--font-mono);
+                font-size: 0.9em;
+
+                font-style: normal;
+            }
+
         </style>
     </head>
     <body>
@@ -111,15 +176,64 @@
                 </article>
             </section>
         </main>
-        <aside></aside>
+        <aside>
+            <menu>
+                <li><label><input type=radio name=layout value=inline> Inline</label></li>
+                <li><label><input type=radio name=layout value=columns> Columns</label></li>
+            </menu>
+        </aside>
         <footer></footer>
 
         <script>
+                    function endpointMarkup(textnode) {
+                        if (!textnode || textnode.nodeType !== Node.TEXT_NODE) {
+                            return;
+                        }
+
+                        const text = textnode.textContent ?? '';
+                        if (!text) {
+                            return;
+                        }
+
+                        const slash = text.indexOf('/');
+                        const param = text.indexOf('{');
+
+                        if (slash >= 0 && (param < 0 || slash < param)) {
+                            return endpointMarkup(textnode.splitText(slash === 0 ? 1 : slash));
+                        }
+
+                        if (param >= 0) {
+                            if (param > 0) {
+                                return endpointMarkup(textnode.splitText(param));
+                            }
+
+                            const end = text.indexOf('}');
+                            if (end < 0) {
+                                return;
+                            }
+
+                            const tail = textnode.splitText(end + 1);
+                            const code = document.createElement('code');
+                            textnode.replaceWith(code);
+                            code.appendChild(textnode);
+
+                            return endpointMarkup(tail);
+                        }
+                    }
+
           window.addEventListener('load', () => {
+            // add a clone of each article to the DOM to test the performance of the UI with 
+            // a larger number of articles
             Array.from(document.querySelectorAll('article')).forEach((article) => {
               const cloned = article.cloneNode(true);
 
               article.parentNode.insertBefore(cloned, article);
+            });
+
+            // 
+            Array.from(document.querySelectorAll('dt:has(i[data-method]) i')).forEach((method) => {
+                console.log('method.nextSibling', method.nextSibling);
+                endpointMarkup(method.nextSibling);
             });
           });
         </script>

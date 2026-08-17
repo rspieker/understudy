@@ -1,7 +1,6 @@
 import './theme.css';
 import './form.css';
 import { mount } from 'svelte';
-// import App from './ui/page/App.svelte';
 import App from './ui/page/Understudy.svelte';
 
 const target = document.body;
