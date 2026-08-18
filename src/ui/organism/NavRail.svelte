@@ -31,77 +31,62 @@
     <p class="label">{appState.specLabel || 'Spec'}</p>
   </div>
 
-  <button
-    class="filter-toggle"
-    class:active={appState.filterPanelOpen}
-    onclick={() => appState.toggleFilterPanel()}
-    title="Toggle filters"
-  >
-    <span class="filter-label">
-      <FilterIcon size={13} decorative />
-      <span>Filters</span>
-    </span>
-    <span class="pill">{hasActiveFilters ? 'on' : 'off'}</span>
-  </button>
+  <details>
+      <summary>
+          <span class="filter-label">
+            <FilterIcon size={13} decorative />
+            <span>Filters</span>
+          </span>
+          <span class="pill">{hasActiveFilters ? 'on' : 'off'}</span>
+      </summary>
 
-  {#if appState.filterPanelOpen}
-    <section class="filters" aria-label="Endpoint filters">
-      <div class="methods" role="group" aria-label="Request methods">
-        {#each appState.availableMethods as method (method)}
-          <button
-            class="method"
-            class:active={appState.selectedMethods.includes(method)}
-            onclick={() => appState.toggleMethodFilter(method)}
-          >
-            {method.toUpperCase()}
+      <section class="filters" aria-label="Endpoint filters">
+        <div class="methods" role="group" aria-label="Request methods">
+          {#each appState.availableMethods as method (method)}
+            <button
+              class="method"
+              class:active={appState.selectedMethods.includes(method)}
+              onclick={() => appState.toggleMethodFilter(method)}
+            >
+              {method.toUpperCase()}
+            </button>
+          {/each}
+        </div>
+
+        <input
+          type="search"
+          class="search"
+          placeholder="Search endpoint, docs, request, response"
+          value={appState.searchQuery}
+          oninput={onSearchInput}
+        />
+
+        {#if hasActiveFilters}
+          <button class="clear" onclick={() => appState.clearFilters()}>
+            Clear filters
           </button>
-        {/each}
-      </div>
+        {/if}
+  </details>
 
-      <input
-        type="search"
-        class="search"
-        placeholder="Search endpoint, docs, request, response"
-        value={appState.searchQuery}
-        oninput={onSearchInput}
-      />
-
-      {#if hasActiveFilters}
-        <button class="clear" onclick={() => appState.clearFilters()}>
-          Clear filters
-        </button>
-      {/if}
-    </section>
-  {/if}
-
-  <button
-    type="button"
-    class="folder"
-    class:active={appState.activeGroupTag === null}
-    onclick={() => jumpToGroup(null)}
-    title="Show all groups"
-  >
+  <a href="#group-all" class:active={appState.activeGroupName === null} class=folder>
     <span class="folder-name">All</span>
     <span class="count">{filteredEndpointCount}/{endpointCount}</span>
-  </button>
+  </a>
 
   {#each appState.groups as group (group.id)}
     {@const matchCount = appState.getGroupMatchCount(group.tag)}
-    <button
-      type="button"
-      class="folder"
-      class:active={appState.activeGroupTag === group.tag}
-      class:dimmed={hasActiveFilters && matchCount === 0}
-      onclick={() => jumpToGroup(group.tag)}
-      title={'Jump to ' + group.tag}
-    >
-      <span class="folder-name">{group.tag}</span>
-      <span class="count">{hasActiveFilters ? matchCount : group.endpoints.length}</span>
-    </button>
+    <a href="#group-{group.tag}" class:active={appState.activeGroupName === group.tag} class=folder>
+        <span class="folder-name">{group.tag}</span>
+        <span class="count">{hasActiveFilters ? matchCount : group.endpoints.length}</span>
+    </a>
   {/each}
 </div>
 
 <style>
+  a.folder {
+      text-decoration: none;
+  }
+
   .root {
     display: grid;
     gap: 6px;
