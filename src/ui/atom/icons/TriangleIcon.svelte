@@ -1,0 +1,19 @@
+<script lang="ts">
+  import SVGBase from '../../gluom/SVGBase.svelte';
+
+  type Props = {
+    size?: number | string;
+    title?: string;
+    decorative?: boolean;
+    class?: string;
+  };
+
+  let {
+    size = 15,
+    title = 'Filter',
+    decorative = true,
+    class: className = '',
+  }: Props = $props();
+</script>
+
+<SVGBase {size} {title} {decorative} class={className} path="M2 2l18 11-18 11z" />

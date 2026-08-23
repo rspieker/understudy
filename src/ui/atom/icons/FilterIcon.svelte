@@ -1,5 +1,5 @@
 <script lang="ts">
-  import SvgBase from '../../gluom/SvgBase.svelte';
+  import SVGBase from '../../gluom/SVGBase.svelte';
 
   type Props = {
     size?: number | string;
@@ -16,6 +16,4 @@
   }: Props = $props();
 </script>
 
-<SvgBase {size} {title} {decorative} class={className}>
-  <path d="M4 5h16l-6 7v5l-4 2v-7L4 5z" />
-</SvgBase>
+<SVGBase {size} {title} {decorative} class={className} path="M4 5h16l-6 7v5l-4 2v-7L4 5z" />

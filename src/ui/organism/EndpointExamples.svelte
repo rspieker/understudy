@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Endpoint, MediaVariant, SchemaObject } from '../quark/openapi';
+  import Struct from './Struct.svelte';
 
   let { endpoint }: { endpoint: Endpoint } = $props();
 
@@ -117,6 +118,7 @@
       {/if}
 
       <pre>{JSON.stringify(selected.payload, null, 2)}</pre>
+      <Struct data={JSON.parse(JSON.stringify(selected.payload))} />
     {/if}
   {/if}
 </div>

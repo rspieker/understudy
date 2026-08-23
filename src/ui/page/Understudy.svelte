@@ -7,6 +7,7 @@
   import SettingsPanel from '../organism/SettingsPanel.svelte';
   import ThemeToggle from '../atom/ThemeToggle.svelte';
   import SettingsIcon from '../atom/icons/SettingsIcon.svelte';
+  import Struct from '../organism/Struct.svelte';
 
   let settingsOpen = $state(false);
 
@@ -24,6 +25,43 @@
   $effect(() => {
     document.body.style.setProperty('--settings-w', settingsOpen ? '320px' : '0px');
   });
+
+  let map = $state(new Map());
+
+  map.set('foo', 100);
+  map.set('bar', 101);
+  map.set('baz', 102);
+
+  let set = $state(new Set());
+
+  set.add('foo');
+  set.add('bar');
+  set.add('baz');
+
+  let complex = $state({
+  	id: 1,
+  	[Symbol('secret')]: '**********',
+  	map,
+  	set,
+    date: new Date(),
+    error: new Error('woah'),
+    fat_arrow: () => {},
+    anon_func: function() {},
+    name_func: function billy() {},
+    async_fat_arrow: async () => {},
+    async_anon_func: async function() {},
+    async_name_func: async function billy() {},
+  	user: {
+  		name: 'Pjotr Pancake'
+  	},
+  	orders: [
+  		{ id:'abc', number: '9000123', desc: 'Project One', geo: { lon: 4.1, lat: 51.2 } },
+  		{ id:'def', number: '9000456', desc: 'Project Two', geo: { lon: 5.1, lat: 51.4 } },
+  		{ id:'ghi', number: '9000789', desc: 'Project Three', geo: { lon: 4.7, lat: 51.5 } },
+  		{ id:'jkl', number: '9000147', desc: 'Project Four', geo: { lon: 5.2, lat: 51.3 } },
+  	],
+  });
+
 </script>
 
 <header>
@@ -51,6 +89,7 @@
 </nav>
 
 <main id="main-content">
+  <Struct struct={complex} />
   {#if !appState.specDoc}
     <SpecLoader />
   {:else}
@@ -88,7 +127,7 @@
     --settings-w: 0px;
 
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) var(--aside-w) var(--settings-w);
+    grid-template-columns: 220px minmax(0, 600px) minmax(var(--aside-w), 100%) var(--settings-w);
     grid-template-rows: 48px auto 32px;
     grid-template-areas: 'header header header settings'
                          'navigation main aside settings'

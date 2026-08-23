@@ -2,13 +2,12 @@
   --bg-page: #f6f2fa;
   --bg-surface: #fdfbff;
   --bg-surface-raised: #ffffff;
-  --border: #e3d9ee;
-  --border-strong: #cdb9e3;
+  --border-base: #e3d9ee;
+  --border-strong-base: #cdb9e3;
   --text-primary: #2a1f35;
-  --text-secondary: #6f6280;
-  --text-muted: #a99bb8;
+  --text-secondary-base: #6f6280;
+  --text-muted-base: #a99bb8;
   --accent: #b3690f;
-  --accent-bg: rgba(242, 169, 59, 0.16);
   --accent-border: #d98f2b;
 
   --method-get: #1d5fc2;
@@ -19,19 +18,21 @@
 
   --status-success: #1f8a4c;
   --status-error: #c23b3b;
+
+  /* contrast axis: which pole "more contrast" pushes content/borders toward */
+  --shade: black;
 }
 
 [data-theme='dark'] {
   --bg-page: #1c1228;
   --bg-surface: #241933;
   --bg-surface-raised: #2a1d3d;
-  --border: #34253f;
-  --border-strong: #3a2a4a;
+  --border-base: #34253f;
+  --border-strong-base: #3a2a4a;
   --text-primary: #f1e9f7;
-  --text-secondary: #a996b9;
-  --text-muted: #6e5c7d;
+  --text-secondary-base: #a996b9;
+  --text-muted-base: #6e5c7d;
   --accent: #f2a93b;
-  --accent-bg: rgba(242, 169, 59, 0.16);
   --accent-border: #f2a93b;
 
   --method-get: #8aa8f0;
@@ -42,6 +43,15 @@
 
   --status-success: #7cc576;
   --status-error: #ef6d6d;
+
+  --shade: white;
+}
+
+[data-theme] {
+  --border: var(--border-base);
+  --border-strong: var(--border-strong-base);
+  --text-secondary: var(--text-secondary-base);
+  --text-muted: var(--text-muted-base);
 }
 
 :root {
@@ -70,6 +80,7 @@
     --sys-selected-item: SelectedItem;
     --sys-selected-item-text: SelectedItemText;
 
+  --accent-bg: color-mix(in srgb, var(--accent) 16%, transparent);
   --method-get-bg: color-mix(in srgb, var(--method-get) 12%, transparent);
   --method-post-bg: color-mix(in srgb, var(--method-post) 12%, transparent);
   --method-put-bg: color-mix(in srgb, var(--method-put) 12%, transparent);
@@ -77,6 +88,45 @@
   --method-patch-bg: color-mix(in srgb, var(--method-patch) 12%, transparent);
   --status-success-bg: color-mix(in srgb, var(--status-success) 12%, transparent);
   --status-error-bg: color-mix(in srgb, var(--status-error) 12%, transparent);
+}
+
+/* prefers-contrast: nudge the neutral scale toward --shade (more) or the
+   page surface (less); both directions share one derivation so the amount/
+   anchor are the only things that differ between them. */
+@media (prefers-contrast: more) {
+  [data-theme] {
+    --contrast-anchor: var(--shade);
+    --contrast-amount: 30%;
+  }
+}
+@media (prefers-contrast: less) {
+  [data-theme] {
+    --contrast-anchor: var(--bg-page);
+    --contrast-amount: 20%;
+  }
+}
+@media (prefers-contrast: more), (prefers-contrast: less) {
+  [data-theme] {
+    --border: color-mix(in oklch, var(--border-base), var(--contrast-anchor) var(--contrast-amount));
+    --border-strong: color-mix(in oklch, var(--border-strong-base), var(--contrast-anchor) var(--contrast-amount));
+    --text-secondary: color-mix(in oklch, var(--text-secondary-base), var(--contrast-anchor) var(--contrast-amount));
+    --text-muted: color-mix(in oklch, var(--text-muted-base), var(--contrast-anchor) var(--contrast-amount));
+  }
+}
+
+/* prefers-reduced-transparency: flatten every alpha-blended token into an
+   opaque tint of the surface it's actually drawn on. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme] {
+    --accent-bg: color-mix(in srgb, var(--accent) 16%, var(--bg-surface));
+    --method-get-bg: color-mix(in srgb, var(--method-get) 12%, var(--bg-surface));
+    --method-post-bg: color-mix(in srgb, var(--method-post) 12%, var(--bg-surface));
+    --method-put-bg: color-mix(in srgb, var(--method-put) 12%, var(--bg-surface));
+    --method-delete-bg: color-mix(in srgb, var(--method-delete) 12%, var(--bg-surface));
+    --method-patch-bg: color-mix(in srgb, var(--method-patch) 12%, var(--bg-surface));
+    --status-success-bg: color-mix(in srgb, var(--status-success) 12%, var(--bg-surface));
+    --status-error-bg: color-mix(in srgb, var(--status-error) 12%, var(--bg-surface));
+  }
 }
 
 * {
