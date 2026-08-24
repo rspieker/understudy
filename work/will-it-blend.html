@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+	<head>
+		<meta charset="utf8" />
+		<title>Will It Blend</title>
+		<style>
+			body {
+				font: 300 16px/2 sans-serif;
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+			}
+
+			ul,
+			ul li {
+				padding: 0;
+				margin: 0;
+				list-style: none;
+			}
+
+			@supports (--a: 0) {
+
+				/* variable color */
+				:root {
+					--color-selected-red: 0;
+					--color-selected-green: 0;
+					--color-selected-blue: 0;
+					--color-selected-alpha: 1;
+
+					--color-blend-red: 0;
+					--color-blend-green: 0;
+					--color-blend-blue: 0;
+					--color-blend-alpha: 0;
+				}
+
+				.brightest,
+				.brighter,
+				.bright {
+					--color-blend-red: 255;
+					--color-blend-green: 255;
+					--color-blend-blue: 255;
+				}
+
+				.brightest,
+				.dimmest {
+					--color-blend-alpha: 0.75;
+				}
+
+				.brighter,
+				.dimmer {
+					--color-blend-alpha: 0.5;
+				}
+
+				.bright,
+				.dim {
+					--color-blend-alpha: 0.25;
+				}
+
+				.update-color,
+				.background-color,
+				.border-color,
+				.color,
+				.fill-color,
+				.stroke-color {
+					--color-calculated-alpha: calc(1 - (1 - var(--color-blend-alpha)) * (1 - var(--color-selected-alpha)));
+					--color-mix-blend: calc(var(--color-selected-alpha) * (1 - var(--color-blend-alpha)) / var(--color-calculated-alpha));
+					--color-calculated-red: calc((100% / 255) * ((var(--color-blend-red) * (var(--color-blend-alpha) / var(--color-calculated-alpha))) + (var(--color-selected-red) * var(--color-mix-blend))));
+					--color-calculated-green: calc((100% / 255) * ((var(--color-blend-green) * (var(--color-blend-alpha) / var(--color-calculated-alpha))) + calc(var(--color-selected-green) * var(--color-mix-blend))));
+					--color-calculated-blue: calc((100% / 255) * ((var(--color-blend-blue) * (var(--color-blend-alpha) / var(--color-calculated-alpha))) + (var(--color-selected-blue) * var(--color-mix-blend))));
+					--color-calculated: rgba(var(--color-calculated-red),
+							var(--color-calculated-green),
+							var(--color-calculated-blue),
+							var(--color-calculated-alpha));
+
+					--color-calculated-oppose-tone: calc(100% - (((var(--color-calculated-red) * 0.299) + (var(--color-calculated-green) * 0.587) + (var(--color-calculated-blue) * 0.114)) * 1.5));
+					--color-calculated-oppose: rgba(var(--color-calculated-oppose-tone),
+							var(--color-calculated-oppose-tone),
+							var(--color-calculated-oppose-tone),
+							1);
+				}
+
+				.contrast-color,
+				.contrast-background-color {
+					--color-contrast-bias: calc(((((var(--color-calculated-red) * 0.299) + (var(--color-calculated-green) * 0.587) + (var(--color-calculated-blue) * 0.114))) - 50%) * -10);
+
+					--color-calculated-contrast: rgb(var(--color-contrast-bias), var(--color-contrast-bias), var(--color-contrast-bias));
+				}
+
+
+				@supports (width: clamp(0%, 50%, 100%)) {
+
+					.contrast-color,
+					.contrast-background-color {
+						--color-contrast-capped: clamp(0%, var(--color-contrast-bias), 100%);
+						--color-contrast-factor: var(--color-contrast-multiplier, 3);
+
+						--cccr: calc(((var(--color-contrast-capped) * var(--color-contrast-factor)) + var(--color-calculated-red)) / (var(--color-contrast-factor) + 1));
+						--cccg: calc(((var(--color-contrast-capped) * var(--color-contrast-factor)) + var(--color-calculated-green)) / (var(--color-contrast-factor) + 1));
+						--cccb: calc(((var(--color-contrast-capped) * var(--color-contrast-factor)) + var(--color-calculated-blue)) / (var(--color-contrast-factor) + 1));
+
+						--color-calculated-contrast: rgb(var(--cccr), var(--cccg), var(--cccb));
+					}
+				}
+
+				.background-color {
+					background-color: var(--color-calculated);
+				}
+
+				.background-color.contrast-color {
+					color: var(--color-calculated-contrast);
+				}
+
+				.border-color {
+					border-color: var(--color-calculated);
+				}
+
+				.foreground-color {
+					color: var(--color-calculated);
+				}
+
+				.fill-color {
+					fill: var(--color-calculated);
+				}
+
+				.stroke-color {
+					stroke: var(--color-calculated);
+				}
+			}
+
+		</style>
+		<style>
+			.complement-foreground-color {
+				/* color: var(--complement-calculated); */
+				color: var(--color-calculated-oppose);
+			}
+
+		</style>
+		<style>
+			.primary {
+				--color-selected-red: 196;
+				--color-selected-green: 76;
+				--color-selected-blue: 230;
+			}
+
+			.secondary {
+				--color-selected-red: 241;
+				--color-selected-green: 109;
+				--color-selected-blue: 0;
+			}
+
+			section:nth-of-type(4n + 3) .background-color {
+				--color-selected-red: 100;
+				--color-selected-green: 200;
+				--color-selected-blue: 230;
+			}
+
+			section:nth-of-type(4n + 4) .background-color {
+				--color-selected-red: 230;
+				--color-selected-green: 10;
+				--color-selected-blue: 150;
+			}
+
+		</style>
+	</head>
+
+	<body>
+		<section>
+			<ul>
+				<li class="primary background-color brightest contrast-color">
+					background-color brightest
+					contrast-color
+				</li>
+				<li class="primary background-color brighter contrast-color">
+					background-color brighter
+					contrast-color
+				</li>
+				<li class="primary background-color bright contrast-color">
+					background-color bright contrast-color
+				</li>
+				<li class="primary background-color contrast-color">
+					background-color contrast-color
+				</li>
+				<li class="primary background-color dim contrast-color">
+					background-color dim contrast-color
+				</li>
+				<li class="primary background-color dimmer contrast-color">
+					background-color dimmer contrast-color
+				</li>
+				<li class="primary background-color dimmest contrast-color">
+					background-color dimmest contrast-color
+				</li>
+			</ul>
+		</section>
+
+		<section>
+			<ul>
+				<li class="secondary background-color brightest contrast-color">
+					background-color brightest
+					contrast-color
+				</li>
+				<li class="secondary background-color brighter contrast-color">
+					background-color brighter
+					contrast-color
+				</li>
+				<li class="secondary background-color bright contrast-color">
+					background-color bright contrast-color
+				</li>
+				<li class="secondary background-color contrast-color">
+					background-color contrast-color
+				</li>
+				<li class="secondary background-color dim contrast-color">
+					background-color dim contrast-color
+				</li>
+				<li class="secondary background-color dimmer contrast-color">
+					background-color dimmer contrast-color
+				</li>
+				<li class="secondary background-color dimmest contrast-color">
+					background-color dimmest contrast-color
+				</li>
+			</ul>
+		</section>
+
+		<section>
+			<ul>
+				<li class="background-color brightest contrast-color">
+					background-color brightest
+					contrast-color
+				</li>
+				<li class="background-color brighter contrast-color">
+					background-color brighter
+					contrast-color
+				</li>
+				<li class="background-color bright contrast-color">
+					background-color bright contrast-color
+				</li>
+				<li class="background-color contrast-color">
+					background-color contrast-color
+				</li>
+				<li class="background-color dim contrast-color">
+					background-color dim contrast-color
+				</li>
+				<li class="background-color dimmer contrast-color">
+					background-color dimmer contrast-color
+				</li>
+				<li class="background-color dimmest contrast-color">
+					background-color dimmest contrast-color
+				</li>
+			</ul>
+		</section>
+
+		<section>
+			<ul>
+				<li class="background-color brightest contrast-color">
+					background-color brightest
+					contrast-color
+				</li>
+				<li class="background-color brighter contrast-color">
+					background-color brighter
+					contrast-color
+				</li>
+				<li class="background-color bright contrast-color">
+					background-color bright contrast-color
+				</li>
+				<li class="background-color contrast-color">
+					background-color contrast-color
+				</li>
+				<li class="background-color dim contrast-color">
+					background-color dim contrast-color
+				</li>
+				<li class="background-color dimmer contrast-color">
+					background-color dimmer contrast-color
+				</li>
+				<li class="background-color dimmest contrast-color">
+					background-color dimmest contrast-color
+				</li>
+			</ul>
+		</section>
+	</body>
+
+</html>

@@ -8,6 +8,7 @@
   import ThemeToggle from '../atom/ThemeToggle.svelte';
   import SettingsIcon from '../atom/icons/SettingsIcon.svelte';
   import Struct from '../organism/Struct.svelte';
+  import Tree, { type TreeItem } from '../atom/Tree.svelte';
 
   let settingsOpen = $state(false);
 
@@ -25,6 +26,19 @@
   $effect(() => {
     document.body.style.setProperty('--settings-w', settingsOpen ? '320px' : '0px');
   });
+
+  type FsEntry = { name: string };
+
+  let fs: TreeItem<FsEntry>[] = $state([
+    { name: 'src', children: [
+      { name: 'index.ts' },
+      { name: 'ui', children: [
+        { name: 'atom' },
+        { name: 'organism' },
+      ] },
+    ] },
+    { name: 'package.json' },
+  ]);
 
   let map = $state(new Map());
 
@@ -89,6 +103,14 @@
 </nav>
 
 <main id="main-content">
+  <Tree items={fs} label="Files">
+    {#snippet summary(item)}
+        📁 <strong>{item.name}</strong>
+    {/snippet}
+    {#snippet leaf(item)}
+        📄 <em>{item.name}</em>
+    {/snippet}
+  </Tree>
   <Struct struct={complex} />
   {#if !appState.specDoc}
     <SpecLoader />
