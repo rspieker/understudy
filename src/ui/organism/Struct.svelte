@@ -211,7 +211,7 @@
         --type-color-null: #76725f;
     }
 
-    :root[data-theme='dark'] {
+    :root[data-theme="dark"] {
         --type-color-array: #4ec9b0;
         --type-color-bigint: #489862;
         --type-color-boolean: #569cd6;
@@ -246,11 +246,11 @@
     }
     li:global(:has(> details > summary:focus)),
     li:has(> :focus),
-    details[role=tree]:global(:has(> summary:focus)) {
+    details[role="tree"]:global(:has(> summary:focus)) {
         position: relative;
 
         &::before {
-            content: '';
+            content: "";
             position: absolute;
             top: -3px;
             height: calc(1em + 9px);
@@ -262,7 +262,7 @@
         }
     }
 
-    details[role=tree] {
+    details[role="tree"] {
         display: inline-block;
     }
 
@@ -357,19 +357,45 @@
                 opacity: 0.5;
             }
         }
-        [data-type="number"] { --type-color: var(--type-color-number); }
-        [data-type="boolean"] { --type-color: var(--type-color-boolean); }
-        [data-type="null"] { --type-color: var(--type-color-null); }
-        [data-type="undefined"] { --type-color: var(--type-color-undefined); }
-        [data-type="object"] { --type-color: var(--type-color-object); }
-        [data-type="array"] { --type-color: var(--type-color-array); }
-        [data-type="map"] { --type-color: var(--type-color-map); }
-        [data-type="set"] { --type-color: var(--type-color-set); }
-        [data-type="function"] { --type-color: var(--type-color-function); }
-        [data-type="symbol"] { --type-color: var(--type-color-symbol); }
-        [data-type="bigint"] { --type-color: var(--type-color-bigint); }
-        [data-type="date"] { --type-color: var(--type-color-date); }
-        [data-type="error"] { --type-color: var(--type-color-error); }
+        [data-type="number"] {
+            --type-color: var(--type-color-number);
+        }
+        [data-type="boolean"] {
+            --type-color: var(--type-color-boolean);
+        }
+        [data-type="null"] {
+            --type-color: var(--type-color-null);
+        }
+        [data-type="undefined"] {
+            --type-color: var(--type-color-undefined);
+        }
+        [data-type="object"] {
+            --type-color: var(--type-color-object);
+        }
+        [data-type="array"] {
+            --type-color: var(--type-color-array);
+        }
+        [data-type="map"] {
+            --type-color: var(--type-color-map);
+        }
+        [data-type="set"] {
+            --type-color: var(--type-color-set);
+        }
+        [data-type="function"] {
+            --type-color: var(--type-color-function);
+        }
+        [data-type="symbol"] {
+            --type-color: var(--type-color-symbol);
+        }
+        [data-type="bigint"] {
+            --type-color: var(--type-color-bigint);
+        }
+        [data-type="date"] {
+            --type-color: var(--type-color-date);
+        }
+        [data-type="error"] {
+            --type-color: var(--type-color-error);
+        }
 
         [data-type] {
             color: var(--type-color);
