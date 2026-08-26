@@ -1,6 +1,71 @@
 <script lang="ts" module>
     import { getType } from "../quark/type";
+    import { listen } from "../quark/event/common";
+    import { createKeyHandler } from "../quark/event/keyboard";
+    import {
+        closest,
+        root,
+        perceivedPeer,
+        type SummaryElement,
+    } from "../quark/element";
     import Struct from "./Struct.svelte";
+
+    type StructItemElement = SummaryElement | HTMLElement;
+
+    const keyDownHandler = createKeyHandler<StructItemElement>(
+        {
+            ArrowLeft: (current) => {
+                const { parentElement } = current;
+                const details =
+                    parentElement instanceof HTMLDetailsElement
+                        ? parentElement
+                        : null;
+
+                if (details?.open) {
+                    details.open = false;
+                    return;
+                }
+
+                const parent = (details || current).parentElement;
+
+                parent &&
+                    closest(parent, "details")
+                        ?.querySelector<HTMLElement>(":scope > summary")
+                        ?.focus();
+            },
+            ArrowRight: (current) => {
+                const { parentElement } = current;
+                const details =
+                    parentElement instanceof HTMLDetailsElement
+                        ? parentElement
+                        : null;
+
+                if (details && !details.open) {
+                    details.open = true;
+                }
+            },
+            ArrowUp: (current) =>
+                perceivedPeer(current, "[role=treeitem]", -1)?.focus(),
+            ArrowDown: (current) =>
+                perceivedPeer(current, "[role=treeitem]", +1)?.focus(),
+            Home: (current) =>
+                root(current)
+                    ?.querySelector<HTMLElement>("[role=treeitem]")
+                    ?.focus(),
+            End: (current) => {
+                const all =
+                    root(current)?.querySelectorAll<HTMLElement>(
+                        "[role=treeitem]",
+                    );
+
+                all?.item(all.length - 1).focus();
+            },
+        },
+        (target) =>
+            (target as HTMLElement)?.matches?.("[role=treeitem]")
+                ? (target as StructItemElement)
+                : null,
+    );
 
     function getKeysDeep(
         obj: object,
@@ -31,8 +96,14 @@
     let open = $state(nest <= 1 || index <= 0);
     let type = $derived(getType(struct));
     let depth = $derived(nest + 1);
-    let keys = $derived(type === "object" ? getKeysDeep(struct) : []);
     let element = $derived(type === "function" ? "pre" : "code");
+
+    function interact(node: HTMLElement) {
+        if (nest !== 0) return;
+
+        const dispose = listen(node, "keydown", keyDownHandler);
+        return { destroy: dispose };
+    }
 </script>
 
 {#if type === "object" || type === "map"}
@@ -43,12 +114,22 @@
     {@const summary = `${capitalize(type)}(${entries.length})`}
 
     {#if entries.length}
-        <details data-type={type} bind:open>
-            <summary>{summary}</summary>
+        <details
+            data-type={type}
+            role={nest === 0 ? "tree" : undefined}
+            bind:open
+            use:interact
+        >
+            <summary
+                role="treeitem"
+                aria-level={depth}
+                aria-expanded={!!open}
+                aria-selected="false"
+            >{summary}</summary>
             {#if open}
-                <ul>
+                <ul role="presentation">
                     {#each entries as [key, value], index}
-                        <li>
+                        <li role="presentation">
                             <code data-type="key-{typeof key}"
                                 >{key.toString()}</code
                             >
@@ -59,25 +140,47 @@
             {/if}
         </details>
     {:else}
-        <code data-type={type}>{summary}</code>
+        <code
+            data-type={type}
+            role="treeitem"
+            tabindex="0"
+            aria-level={depth}
+            aria-selected="false"
+        >{summary}</code>
     {/if}
 {:else if (type === 'array' || type ==='set')}
     {@const entries = [...struct]}
     {@const summary = `${capitalize(type)}(${entries.length})`}
 
     {#if entries.length}
-        <details data-type={type} bind:open>
-            <summary>{summary}</summary>
+        <details
+            data-type={type}
+            role={nest === 0 ? "tree" : undefined}
+            bind:open
+            use:interact
+        >
+            <summary
+                role="treeitem"
+                aria-level={depth}
+                aria-expanded={!!open}
+                aria-selected="false"
+            >{summary}</summary>
             {#if open}
-                <ol>
+                <ol role="presentation">
                     {#each entries as value, index}
-                        <li><Struct struct={value} {depth} {index} /></li>
+                        <li role="presentation"><Struct struct={value} {depth} {index} /></li>
                     {/each}
                 </ol>
             {/if}
         </details>
     {:else}
-        <code data-type={type}>{summary}</code>
+        <code
+            data-type={type}
+            role="treeitem"
+            tabindex="0"
+            aria-level={depth}
+            aria-selected="false"
+        >{summary}</code>
     {/if}
 {:else}
     {@const value = ["null", "undefined"].includes(type)
@@ -86,7 +189,14 @@
           ? struct.toISOString()
           : struct.toString()}
 
-    <svelte:element this={element} data-type={type}>{value}</svelte:element>
+    <svelte:element
+        this={element}
+        data-type={type}
+        role="treeitem"
+        tabindex="0"
+        aria-level={depth}
+        aria-selected="false"
+    >{value}</svelte:element>
 {/if}
 
 <style>
@@ -135,6 +245,31 @@
     [data-type="array"] {
         --open: "\005B";
         --close: "\005D";
+    }
+
+    :focus {
+        outline: none;
+    }
+    li:global(:has(> details > summary:focus)),
+    li:has(> :focus),
+    details[role=tree]:global(:has(> summary:focus)) {
+        position: relative;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            height: calc(1em + 9px);
+            width: calc(100% + 9px);
+            left: -3px;
+
+            outline: auto;
+            pointer-events: none;
+        }
+    }
+
+    details[role=tree] {
+        display: inline-block;
     }
 
     details {

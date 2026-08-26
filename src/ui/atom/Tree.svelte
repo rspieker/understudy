@@ -2,6 +2,12 @@
     import type { Snippet } from "svelte";
     import { listen } from "../quark/event/common";
     import { createKeyHandler } from "../quark/event/keyboard";
+    import {
+        closest,
+        root,
+        perceivedPeer,
+        type SummaryElement,
+    } from "../quark/element";
     import Tree from "./Tree.svelte";
 
     export type TreeItem<T> = T & {
@@ -17,29 +23,7 @@
         level?: number;
     };
 
-    type SummaryElement = HTMLElement & { readonly tagName: "SUMMARY" };
     type TreeItemElement = HTMLLIElement | SummaryElement;
-
-    function closest(from: HTMLElement, selector: string): HTMLElement | null {
-        return from.closest(selector);
-    }
-
-    function root(element: HTMLElement): HTMLElement | null {
-        return closest(element, "[role=tree]");
-    }
-
-    function perceivedPeer(
-        element: HTMLElement,
-        selector: string,
-        relative: number,
-    ): HTMLElement | null {
-        const items = Array.from(
-            root(element)?.querySelectorAll<HTMLElement>(selector) || [],
-        );
-        const index = items.indexOf(element);
-
-        return items[index + relative] ?? null;
-    }
 
     const keyDownHandler = createKeyHandler<TreeItemElement>({
         ArrowLeft: (current) => {
@@ -92,7 +76,9 @@
 <script lang="ts" generics="T">
     let { items, summary, leaf, label, level = 1 }: Attr<T> = $props();
     let attr = $derived(
-        level === 1 ? { role: "tree", "aria-label": label } : { role: "group" },
+        level === 1
+            ? { role: "tree", "aria-label": label }
+            : { role: "presentation" },
     );
 
     function interact(element: HTMLElement) {
@@ -154,7 +140,7 @@
 
         li:focus,
         li > details > summary:focus {
-            outline: 2px solid #fff7;
+            outline: auto;
         }
     }
 </style>
