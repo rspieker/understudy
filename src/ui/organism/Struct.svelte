@@ -106,6 +106,17 @@
     }
 </script>
 
+{#snippet leaf(dataType, text)}
+    <svelte:element
+        this={element}
+        data-type={dataType}
+        role="treeitem"
+        tabindex="0"
+        aria-level={depth}
+        aria-selected="false">{text}</svelte:element
+    >
+{/snippet}
+
 {#if type === "object" || type === "map"}
     {@const entries =
         type === "map"
@@ -124,8 +135,8 @@
                 role="treeitem"
                 aria-level={depth}
                 aria-expanded={!!open}
-                aria-selected="false"
-            >{summary}</summary>
+                aria-selected="false">{summary}</summary
+            >
             {#if open}
                 <ul role="presentation">
                     {#each entries as [key, value], index}
@@ -140,15 +151,9 @@
             {/if}
         </details>
     {:else}
-        <code
-            data-type={type}
-            role="treeitem"
-            tabindex="0"
-            aria-level={depth}
-            aria-selected="false"
-        >{summary}</code>
+        {@render leaf(type, summary)}
     {/if}
-{:else if (type === 'array' || type ==='set')}
+{:else if type === "array" || type === "set"}
     {@const entries = [...struct]}
     {@const summary = `${capitalize(type)}(${entries.length})`}
 
@@ -163,24 +168,20 @@
                 role="treeitem"
                 aria-level={depth}
                 aria-expanded={!!open}
-                aria-selected="false"
-            >{summary}</summary>
+                aria-selected="false">{summary}</summary
+            >
             {#if open}
                 <ol role="presentation">
                     {#each entries as value, index}
-                        <li role="presentation"><Struct struct={value} {depth} {index} /></li>
+                        <li role="presentation">
+                            <Struct struct={value} {depth} {index} />
+                        </li>
                     {/each}
                 </ol>
             {/if}
         </details>
     {:else}
-        <code
-            data-type={type}
-            role="treeitem"
-            tabindex="0"
-            aria-level={depth}
-            aria-selected="false"
-        >{summary}</code>
+        {@render leaf(type, summary)}
     {/if}
 {:else}
     {@const value = ["null", "undefined"].includes(type)
@@ -189,14 +190,7 @@
           ? struct.toISOString()
           : struct.toString()}
 
-    <svelte:element
-        this={element}
-        data-type={type}
-        role="treeitem"
-        tabindex="0"
-        aria-level={depth}
-        aria-selected="false"
-    >{value}</svelte:element>
+    {@render leaf(type, value)}
 {/if}
 
 <style>
