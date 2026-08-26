@@ -1,135 +1,141 @@
 <script lang="ts" module>
-    import type { Snippet } from 'svelte';
-    import Tree from './Tree.svelte';
+    import type { Snippet } from "svelte";
+    import { listen } from "../quark/event/common";
+    import { createKeyHandler } from "../quark/event/keyboard";
+    import Tree from "./Tree.svelte";
 
     export type TreeItem<T> = T & {
-      open?: boolean;
-      children?: TreeItem<T>[];
-    }
+        open?: boolean;
+        children?: TreeItem<T>[];
+    };
 
     export type Attr<T> = {
-      items: TreeItem<T>[];
-      summary: Snippet<[TreeItem<T>]>;
-      leaf?: Snippet<[TreeItem<T>]>;
-      label?: string;
-      level?: number;
+        items: TreeItem<T>[];
+        summary: Snippet<[TreeItem<T>]>;
+        leaf?: Snippet<[TreeItem<T>]>;
+        label?: string;
+        level?: number;
+    };
+
+    type SummaryElement = HTMLElement & { readonly tagName: "SUMMARY" };
+    type TreeItemElement = HTMLLIElement | SummaryElement;
+
+    function closest(from: HTMLElement, selector: string): HTMLElement | null {
+        return from.closest(selector);
     }
 
-    function treeitemsOf(root: HTMLElement) {
-      return Array.from(root.querySelectorAll<HTMLElement>('[role="treeitem"]'));
+    function root(element: HTMLElement): HTMLElement | null {
+        return closest(element, "[role=tree]");
     }
 
-    function ensureTabbable(root: HTMLElement) {
-      const items = treeitemsOf(root);
-      if (items.length === 0 || items.some((el) => el.tabIndex === 0)) return;
-      items.forEach((el) => (el.tabIndex = -1));
-      items[0].tabIndex = 0;
+    function perceivedPeer(
+        element: HTMLElement,
+        selector: string,
+        relative: number,
+    ): HTMLElement | null {
+        const items = Array.from(
+            root(element)?.querySelectorAll<HTMLElement>(selector) || [],
+        );
+        const index = items.indexOf(element);
+
+        return items[index + relative] ?? null;
     }
+
+    const keyDownHandler = createKeyHandler<TreeItemElement>({
+        ArrowLeft: (current) => {
+            const { parentElement } = current;
+            const details =
+                parentElement instanceof HTMLDetailsElement
+                    ? parentElement
+                    : null;
+
+            if (details?.open) {
+                details.open = false;
+                return;
+            }
+
+            const parent = (details || current).parentElement;
+
+            parent &&
+                closest(parent, "details")
+                    ?.querySelector<HTMLElement>(":scope > summary")
+                    ?.focus();
+        },
+        ArrowRight: (current) => {
+            const { parentElement } = current;
+            const details =
+                parentElement instanceof HTMLDetailsElement
+                    ? parentElement
+                    : null;
+
+            if (details && !details.open) {
+                details.open = true;
+            }
+        },
+        ArrowUp: (current) =>
+            perceivedPeer(current, "[role=treeitem]", -1)?.focus(),
+        ArrowDown: (current) =>
+            perceivedPeer(current, "[role=treeitem]", +1)?.focus(),
+        Home: (current) =>
+            root(current)
+                ?.querySelector<HTMLElement>("[role=treeitem]")
+                ?.focus(),
+        End: (current) => {
+            const all =
+                root(current)?.querySelectorAll<HTMLElement>("[role=treeitem]");
+
+            all?.item(all.length - 1).focus();
+        },
+    }, (target) => (target as HTMLElement)?.matches?.("[role=treeitem]") ? target as TreeItemElement : null);
 </script>
 
 <script lang="ts" generics="T">
     let { items, summary, leaf, label, level = 1 }: Attr<T> = $props();
+    let attr = $derived(
+        level === 1 ? { role: "tree", "aria-label": label } : { role: "group" },
+    );
 
-    let rootEl: HTMLUListElement | undefined = $state();
+    function interact(element: HTMLElement) {
+        if (level !== 1) return;
 
-    $effect(() => {
-      if (level !== 1 || !rootEl) return;
-      ensureTabbable(rootEl);
-      const observer = new MutationObserver(() => rootEl && ensureTabbable(rootEl));
-      observer.observe(rootEl, { childList: true, subtree: true });
-      return () => observer.disconnect();
-    });
-
-    function handleItemClick(e: MouseEvent) {
-      (e.currentTarget as HTMLElement).focus();
-      e.stopPropagation();
-    }
-
-    function handleFocusIn(e: FocusEvent) {
-      const li = (e.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]');
-      if (!li || !rootEl?.contains(li)) return;
-      for (const el of treeitemsOf(rootEl)) el.tabIndex = el === li ? 0 : -1;
-    }
-
-    function handleKeydown(e: KeyboardEvent) {
-      const current = (e.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]');
-      if (!current || !rootEl) return;
-
-      const items = treeitemsOf(rootEl);
-      const i = items.indexOf(current);
-      const details = current.querySelector<HTMLDetailsElement>(':scope > details');
-      const nodeSummary = current.querySelector<HTMLElement>(':scope > details > summary');
-      const isOpen = details?.open ?? false;
-
-      switch (e.key) {
-        case 'ArrowDown':
-          e.preventDefault();
-          items[i + 1]?.focus();
-          break;
-        case 'ArrowUp':
-          e.preventDefault();
-          items[i - 1]?.focus();
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          if (nodeSummary && !isOpen) {
-            nodeSummary.click();
-          } else if (isOpen && items[i + 1] && current.contains(items[i + 1])) {
-            items[i + 1].focus();
-          }
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          if (isOpen) {
-            nodeSummary?.click();
-          } else {
-            current.parentElement?.closest<HTMLElement>('[role="treeitem"]')?.focus();
-          }
-          break;
-        case 'Home':
-          e.preventDefault();
-          items[0]?.focus();
-          break;
-        case 'End':
-          e.preventDefault();
-          items[items.length - 1]?.focus();
-          break;
-        case 'Enter':
-        case ' ':
-          e.preventDefault();
-          nodeSummary?.click();
-          break;
-      }
+        const dispose = listen(element, "keydown", keyDownHandler);
+        return { destroy: dispose };
     }
 </script>
 
-<ul
-    bind:this={rootEl}
-    role={level === 1 ? 'tree' : 'group'}
-    aria-label={level === 1 ? label : undefined}
-    onkeydown={level === 1 ? handleKeydown : undefined}
-    onfocusin={level === 1 ? handleFocusIn : undefined}
->
+<ul {...attr} use:interact>
     {#each items as item}
-        <li
-            role="treeitem"
-            tabindex="-1"
-            aria-level={level}
-            aria-expanded={item.children ? !!item.open : undefined}
-            aria-selected="false"
-            onclick={handleItemClick}
-        >
-            {#if item.children}
+        {#if item.children}
+            <li role="presentation">
                 <details bind:open={item.open}>
-                    <summary tabindex="-1">{@render summary(item)}</summary>
+                    <summary
+                        role="treeitem"
+                        aria-level={level}
+                        aria-expanded={!!item.open}
+                        aria-selected="false"
+                    >
+                        {@render summary(item)}
+                    </summary>
                     {#if item.open}
-                        <Tree items={item.children} {summary} {leaf} level={level + 1} />
+                        <Tree
+                            items={item.children}
+                            {summary}
+                            {leaf}
+                            level={level + 1}
+                        />
                     {/if}
                 </details>
-            {:else}
+            </li>
+        {:else}
+            <li
+                role="treeitem"
+                tabindex="0"
+                aria-level={level}
+                aria-selected="false"
+            >
                 {@render (leaf ?? summary)(item)}
-            {/if}
-        </li>
+            </li>
+        {/if}
     {/each}
 </ul>
 
@@ -144,6 +150,11 @@
 
         li {
             padding: 0 0 0 var(--tree-leaf-indent);
+        }
+
+        li:focus,
+        li > details > summary:focus {
+            outline: 2px solid #fff7;
         }
     }
 </style>
