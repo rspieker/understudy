@@ -3,17 +3,6 @@
   import { groupId } from '../quark/openapi';
   import FilterIcon from '../atom/icons/FilterIcon.svelte';
 
-  function jumpToGroup(tag: string | null) {
-    appState.setGroupFilter(tag);
-
-    if (!tag) {
-      document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    document.getElementById(`group-${groupId(tag)}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-
   const endpointCount = $derived(appState.endpoints.length);
   const filteredEndpointCount = $derived(appState.getTotalMatchCount());
   const hasActiveFilters = $derived(
@@ -32,7 +21,7 @@
   </div>
 
   <details>
-      <summary>
+      <summary class="filter-toggle">
           <span class="filter-label">
             <FilterIcon size={13} decorative />
             <span>Filters</span>
@@ -66,16 +55,28 @@
             Clear filters
           </button>
         {/if}
+      </section>
   </details>
 
-  <a href="#group-all" class:active={appState.activeGroupName === null} class=folder>
+  <a
+    href="#main-content"
+    class:active={appState.activeGroupTag === null}
+    class="folder"
+    onclick={() => appState.setGroupFilter(null)}
+  >
     <span class="folder-name">All</span>
     <span class="count">{filteredEndpointCount}/{endpointCount}</span>
   </a>
 
   {#each appState.groups as group (group.id)}
     {@const matchCount = appState.getGroupMatchCount(group.tag)}
-    <a href="#group-{group.tag}" class:active={appState.activeGroupName === group.tag} class=folder>
+    <a
+      href="#group-{groupId(group.tag)}"
+      class:active={appState.activeGroupTag === group.tag}
+      class:dimmed={hasActiveFilters && matchCount === 0}
+      class="folder"
+      onclick={() => appState.setGroupFilter(group.tag)}
+    >
         <span class="folder-name">{group.tag}</span>
         <span class="count">{hasActiveFilters ? matchCount : group.endpoints.length}</span>
     </a>
@@ -137,7 +138,7 @@
     gap: 6px;
   }
 
-  .filter-toggle.active {
+  details[open] > .filter-toggle {
     border-color: var(--accent-border);
     background: var(--accent-bg);
     color: var(--accent);

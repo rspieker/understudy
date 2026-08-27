@@ -92,8 +92,10 @@
 </script>
 
 <script lang="ts">
+    import { untrack } from "svelte";
+
     let { struct, depth: nest = 0, index } = $props();
-    let open = $state(nest <= 1 || index <= 0);
+    let open = $state(untrack(() => nest <= 1 || index <= 0));
     let type = $derived(getType(struct));
     let depth = $derived(nest + 1);
     let element = $derived(type === "function" ? "pre" : "code");

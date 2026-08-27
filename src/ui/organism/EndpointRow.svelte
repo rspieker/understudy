@@ -12,7 +12,8 @@
   }
 </script>
 
-<div
+<button
+  type="button"
   class="card"
   class:active
   class:dimmed
@@ -28,7 +29,7 @@
     <span>{endpoint.parameters.length} params</span>
     <span>{endpoint.responseList.length} responses</span>
   </div>
-</div>
+</button>
 
 <style>
   .card {
@@ -41,6 +42,8 @@
     padding: 12px;
     text-align: left;
     color: var(--text-secondary);
+    font: inherit;
+    cursor: pointer;
 
     margin: 0.3em 0
   }

@@ -81,7 +81,6 @@ class AppState {
 
   activeKey = $state<string | null>(null);
   activeGroupTag = $state<string | null>(null);
-  filterPanelOpen = $state(false);
   searchQuery = $state('');
   selectedMethods = $state<HttpMethod[]>([]);
 
@@ -168,10 +167,6 @@ class AppState {
 
   setGroupFilter(tag: string | null) {
     this.activeGroupTag = tag;
-  }
-
-  toggleFilterPanel() {
-    this.filterPanelOpen = !this.filterPanelOpen;
   }
 
   setSearchQuery(query: string) {
